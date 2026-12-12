@@ -33,18 +33,6 @@ body{
  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
 }
 
-/* LOADER */
-#loader{
- position:fixed;
- inset:0;
- background:#000;
- display:flex;
- align-items:center;
- justify-content:center;
- z-index:99999;
-}
-#loader img{width:110px}
-
 /* HEADER + PLAYER */
 .header{
  background:linear-gradient(180deg,#000,#111);
@@ -172,6 +160,7 @@ body{
  height:22px;
  border-radius:50%;
  font-size:12px;
+ z-index:100000;
 }
 
 /* FULLSCREEN FILL */
@@ -189,10 +178,6 @@ body.cover-mode .vjs-tech{object-fit:cover}
 
 <body>
 
-<div id="loader">
- <img src="https://vmfm.github.io/tamilvmtv/image/loading-loader.gif">
-</div>
-
 <a class="apk-btn" href="https://apkpure.com/tamil-vm-tv/tamilvmtv.aywt" target="_blank">
 ⬇ Android App
 </a>
@@ -201,7 +186,7 @@ body.cover-mode .vjs-tech{object-fit:cover}
 
 <div class="header">
  <video id="tvPlayer" class="video-js vjs-default-skin"
-  controls autoplay playsinline webkit-playsinline></video>
+  controls autoplay muted playsinline webkit-playsinline></video>
 </div>
 
 <div id="popPlayer">
@@ -219,62 +204,131 @@ body.cover-mode .vjs-tech{object-fit:cover}
 </div>
 
 <script>
-const M3U_URL="https://vmfm.github.io/tamilvmtv/live/channels.m3u";
-const player=videojs('tvPlayer');
-let allChannels=[],views=JSON.parse(localStorage.getItem('views')||'{}');
-
-if(localStorage.getItem('theme')==='light') document.body.classList.add('light');
-function toggleTheme(){
- document.body.classList.toggle('light');
- localStorage.setItem('theme',
- document.body.classList.contains('light')?'light':'dark');
-}
-
-fetch(M3U_URL).then(r=>r.text()).then(d=>{
- d.split('\n').forEach((l,i,a)=>{
-  if(l.startsWith('#EXTINF')){
-   allChannels.push({
-    name:l.split(',').pop().trim(),
-    logo:(l.match(/tvg-logo="(.*?)"/)||[])[1]||'https://via.placeholder.com/300x200?text=TV',
-    group:(l.match(/group-title="(.*?)"/)||[])[1]||'Other',
-    url:a[i+1]?.trim()
-   });
-  }
- });
- [...new Set(allChannels.map(c=>c.group))]
- .forEach(g=>$('#category').append(`<option>${g}</option>`));
- render();
- $('#loader').hide();
+const M3U_URL = "https://vmfm.github.io/tamilvmtv/live/channels.m3u";
+const FALLBACK_LOGO = "https://via.placeholder.com/300x200/141414/ff9800?text=TV";
+const player = videojs('tvPlayer', {
+ html5: {
+  vhs: { overrideNative: true },
+  nativeAudioTracks: false,
+  nativeVideoTracks: false
+ }
 });
 
-function render(){
- const s=$('#search').val().toLowerCase();
- const c=$('#category').val();
- $('#channelList').html('');
- allChannels.filter(x=>(c==='all'||x.group===c)&&x.name.toLowerCase().includes(s))
- .forEach(x=>{
-  $('#channelList').append(`
+let allChannels = [];
+let views = JSON.parse(localStorage.getItem('views') || '{}');
+
+if (localStorage.getItem('theme') === 'light') {
+ document.body.classList.add('light');
+}
+
+function toggleTheme() {
+ document.body.classList.toggle('light');
+ localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+}
+
+function closePop() {
+ $('#popPlayer').hide();
+ try { videojs('popVideo').pause(); } catch (e) {}
+}
+
+function parseM3U(data) {
+ const lines = data.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+ allChannels = [];
+
+ for (let i = 0; i < lines.length; i++) {
+  if (lines[i].startsWith('#EXTINF')) {
+   const infoLine = lines[i];
+   let streamUrl = '';
+   for (let j = i + 1; j < lines.length; j++) {
+    if (!lines[j].startsWith('#')) {
+     streamUrl = lines[j];
+     i = j;
+     break;
+    }
+   }
+   if (streamUrl) {
+    allChannels.push({
+     name: infoLine.split(',').pop().trim() || 'Live Channel',
+     logo: (infoLine.match(/tvg-logo="(.*?)"/) || [])[1] || FALLBACK_LOGO,
+     group: (infoLine.match(/group-title="(.*?)"/) || [])[1] || 'Other',
+     url: streamUrl
+    });
+   }
+  }
+ }
+
+ $('#category').html('<option value="all">All</option>');
+ [...new Set(allChannels.map(c => c.group))]
+  .forEach(g => $('#category').append(`<option value="${g}">${g}</option>`));
+
+ render();
+
+ if (allChannels.length > 0) {
+  playStream(allChannels[0].url, false);
+ }
+}
+
+function playStream(url, unmute = true) {
+ const streamType = url.includes('.mpd') ? 'application/dash+xml' : 'application/x-mpegURL';
+ player.src({ src: url, type: streamType });
+ if (unmute) player.muted(false);
+ player.play().catch(() => {});
+}
+
+async function loadChannels() {
+ try {
+  const res = await fetch(M3U_URL, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Direct fetch failed');
+  const text = await res.text();
+  parseM3U(text);
+ } catch (err) {
+  try {
+   const proxyRes = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(M3U_URL));
+   const proxyText = await proxyRes.text();
+   parseM3U(proxyText);
+  } catch (proxyErr) {
+   $('#channelList').html('<div class="col-12 text-center py-4 text-warning">Unable to load channel list. Check your internet connection or M3U source.</div>');
+  }
+ }
+}
+
+function render() {
+ const s = $('#search').val().toLowerCase();
+ const c = $('#category').val();
+ const filtered = allChannels.filter(x =>
+  (c === 'all' || x.group === c) && x.name.toLowerCase().includes(s)
+ );
+
+ if (!filtered.length && allChannels.length) {
+  $('#channelList').html('<div class="col-12 text-center py-3 text-muted">No channels found.</div>');
+  return;
+ }
+
+ const html = filtered.map(x => `
   <div class="col-4 col-md-2">
    <div class="channel" data-src="${x.url}" data-name="${x.name}">
-    <img src="${x.logo}">
+    <img src="${x.logo}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}';">
     <p>${x.name}</p>
-    <div class="views">👁 ${(views[x.name]||0)}</div>
+    <div class="views">👁 ${(views[x.name] || 0)}</div>
    </div>
-  </div>`);
- });
+  </div>`).join('');
+
+ $('#channelList').html(html);
 }
 
-$('#search,#category').on('input change',render);
+$('#search, #category').on('input change', render);
 
-$(document).on('click','.channel',function(){
- const n=$(this).data('name');
- views[n]=(views[n]||0)+1;
- localStorage.setItem('views',JSON.stringify(views));
- player.src({src:$(this).data('src'),type:'application/x-mpegURL'});
- player.play();
+$(document).on('click', '.channel', function() {
+ const name = $(this).attr('data-name');
+ const src = $(this).attr('data-src');
+ views[name] = (views[name] || 0) + 1;
+ localStorage.setItem('views', JSON.stringify(views));
+ playStream(src, true);
  render();
- window.scrollTo({top:0,behavior:'smooth'});
+ window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+loadChannels();
 </script>
 
 </body>
