@@ -628,6 +628,13 @@
                     </div>
                 </div>
                 <div class="now-playing-actions">
+                    <button id="allChannelsBtn" class="btn-action btn-tab active-tab" tabindex="0" onclick="toggleCategoryFilter('all')" title="Show All Channels">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+                            <polyline points="17 2 12 7 7 2"></polyline>
+                        </svg>
+                        <span>All Channels</span>
+                    </button>
                     <button id="moviesBtn" class="btn-action btn-tab" tabindex="0" onclick="toggleCategoryFilter('movies')" title="Show Movies">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
@@ -699,6 +706,7 @@
         const seekSlider = document.getElementById('seekSlider');
         const seekCurrentTime = document.getElementById('seekCurrentTime');
         const seekDurationTime = document.getElementById('seekDurationTime');
+        const allChannelsBtn = document.getElementById('allChannelsBtn');
         const moviesBtn = document.getElementById('moviesBtn');
         const favoritesBtn = document.getElementById('favoritesBtn');
         const sidebarTitle = document.getElementById('sidebarTitle');
@@ -823,14 +831,17 @@
                    nm.includes('movie') || /\.(mp4|mkv|avi|mov)(\?|$)/i.test(url);
         }
 
-        // Toggle Movies or Favorites Filter Mode
+        // Toggle All Channels, Movies or Favorites Filter Mode
         function toggleCategoryFilter(mode) {
-            if (activeFilterMode === mode) {
+            if (mode === 'all') {
+                activeFilterMode = 'all';
+            } else if (activeFilterMode === mode) {
                 activeFilterMode = 'all';
             } else {
                 activeFilterMode = mode;
             }
 
+            allChannelsBtn.classList.toggle('active-tab', activeFilterMode === 'all');
             moviesBtn.classList.toggle('active-tab', activeFilterMode === 'movies');
             favoritesBtn.classList.toggle('active-tab', activeFilterMode === 'favorites');
 
