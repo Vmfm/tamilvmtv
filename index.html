@@ -212,29 +212,38 @@
             outline: 2px solid var(--focus-border);
         }
 
-        /* Inside-Player Timeline / Seek Bar for MP4 & VOD Movies */
-        .player-seek-bar {
+        /* Inside-Player Bottom Bar: Timer, Seek Bar & Fullscreen Option */
+        .player-bottom-bar {
             position: absolute;
             bottom: 0;
             left: 0;
             right: 0;
             background: linear-gradient(transparent, rgba(15, 23, 42, 0.92));
-            padding: 16px 14px 10px;
-            display: none;
+            padding: 16px 12px 10px;
+            display: flex;
             align-items: center;
             gap: 10px;
             z-index: 5;
             transition: opacity 0.3s ease;
         }
 
-        .player-seek-bar.hidden-bar {
+        .player-bottom-bar.hidden-bar {
             opacity: 0;
             pointer-events: none;
         }
 
-        .player-seek-bar.visible-bar {
+        .player-bottom-bar.visible-bar {
             opacity: 1;
             pointer-events: auto;
+        }
+
+        .player-timer {
+            color: #38bdf8;
+            font-size: 0.78rem;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            white-space: nowrap;
+            user-select: none;
         }
 
         .seek-time-text {
@@ -243,6 +252,7 @@
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
             user-select: none;
+            display: none;
         }
 
         .seek-slider {
@@ -254,6 +264,7 @@
             border-radius: 4px;
             outline: none;
             cursor: pointer;
+            display: none;
         }
 
         .seek-slider::-webkit-slider-thumb {
@@ -281,6 +292,29 @@
         .seek-slider:focus {
             outline: 2px solid var(--focus-border);
             outline-offset: 2px;
+        }
+
+        .btn-player-fs {
+            margin-left: auto;
+            background: rgba(15, 23, 42, 0.8);
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            backdrop-filter: blur(4px);
+            outline: none;
+        }
+
+        .btn-player-fs:hover,
+        .btn-player-fs:focus {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            outline: 2px solid var(--focus-border);
         }
 
         /* Hide quality selector in mobile landscape when controls are hidden, show on tap */
@@ -332,12 +366,6 @@
             font-size: 0.8rem;
         }
 
-        .player-timer {
-            color: #38bdf8;
-            font-variant-numeric: tabular-nums;
-            font-weight: 600;
-        }
-
         .now-playing-actions {
             display: flex;
             align-items: center;
@@ -362,13 +390,23 @@
             outline: none;
         }
 
-        .btn-seek {
+        .btn-tab {
             background-color: #334155;
             border: 1px solid #475569;
         }
 
-        .btn-seek:hover, .btn-seek:focus {
+        .btn-tab.active-tab {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-tab:hover, .btn-tab:focus {
             background-color: #475569;
+            outline: 3px solid var(--focus-border);
+        }
+
+        .btn-tab.active-tab:hover, .btn-tab.active-tab:focus {
+            background-color: #2563eb;
             outline: 3px solid var(--focus-border);
         }
 
@@ -493,6 +531,29 @@
             color: #e2e8f0;
         }
 
+        .fav-star-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.15rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            line-height: 1;
+            flex-shrink: 0;
+            outline: none;
+        }
+
+        .fav-star-btn.is-fav {
+            color: #f59e0b;
+        }
+
+        .fav-star-btn:hover,
+        .fav-star-btn:focus {
+            background-color: rgba(15, 23, 42, 0.4);
+            outline: 2px solid var(--focus-border);
+        }
+
         /* Toast Notification Styling */
         .toast {
             position: fixed;
@@ -545,41 +606,46 @@
                 <div id="playerOverlay" class="player-overlay">Buffering...</div>
                 <video id="videoPlayer" autoplay playsinline webkit-playsinline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback" preload="auto" tabindex="0"></video>
 
-                <!-- Inside-Player Seek Bar for MP4 / Movie Files -->
-                <div id="playerSeekBar" class="player-seek-bar visible-bar">
+                <!-- Inside-Player Bottom Bar: Timer, Seek Bar & Fullscreen -->
+                <div id="playerBottomBar" class="player-bottom-bar visible-bar">
+                    <span id="playerTimer" class="player-timer">00:00</span>
                     <span id="seekCurrentTime" class="seek-time-text">00:00</span>
                     <input type="range" id="seekSlider" class="seek-slider" min="0" max="100" step="0.1" value="0" tabindex="0" title="Seek Video">
                     <span id="seekDurationTime" class="seek-time-text">00:00</span>
+                    <button id="fullscreenBtn" class="btn-player-fs" tabindex="0" onclick="toggleFullscreen()" title="Toggle Fullscreen">
+                        <svg id="fullscreenIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                        </svg>
+                        <span>Fullscreen</span>
+                    </button>
                 </div>
             </div>
             <div class="now-playing">
                 <div class="now-playing-left">
                     <span id="nowPlaying">Now Playing: None</span>
                     <div class="status-row">
-                        <span id="playerTimer" class="player-timer">00:00</span>
                         <span id="streamStatus" class="stream-status"></span>
                     </div>
                 </div>
                 <div class="now-playing-actions">
-                    <button id="rewindBtn" class="btn-action btn-seek" tabindex="0" onclick="seekVideo(-10)" title="Backward 10 Seconds">
+                    <button id="moviesBtn" class="btn-action btn-tab" tabindex="0" onclick="toggleCategoryFilter('movies')" title="Show Movies">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="11 19 2 12 11 5 11 19"></polygon>
-                            <polygon points="22 19 13 12 22 5 22 19"></polygon>
+                            <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                            <line x1="7" y1="2" x2="7" y2="22"></line>
+                            <line x1="17" y1="2" x2="17" y2="22"></line>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <line x1="2" y1="7" x2="7" y2="7"></line>
+                            <line x1="2" y1="17" x2="7" y2="17"></line>
+                            <line x1="17" y1="17" x2="22" y2="17"></line>
+                            <line x1="17" y1="7" x2="22" y2="7"></line>
                         </svg>
-                        <span>-10s</span>
+                        <span>Movies</span>
                     </button>
-                    <button id="forwardBtn" class="btn-action btn-seek" tabindex="0" onclick="seekVideo(10)" title="Forward 10 Seconds">
-                        <span>+10s</span>
+                    <button id="favoritesBtn" class="btn-action btn-tab" tabindex="0" onclick="toggleCategoryFilter('favorites')" title="Show Favorites">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 19 22 12 13 5 13 19"></polygon>
-                            <polygon points="2 19 11 12 2 5 2 19"></polygon>
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                         </svg>
-                    </button>
-                    <button id="fullscreenBtn" class="btn-action" tabindex="0" onclick="toggleFullscreen()" title="Toggle Fullscreen">
-                        <svg id="fullscreenIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
-                        </svg>
-                        <span>Fullscreen</span>
+                        <span>Favorite</span>
                     </button>
                     <a href="http://action_share" target="_blank" class="btn-action" tabindex="0">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
@@ -592,7 +658,7 @@
         <!-- Bottom / Right Channel List Section -->
         <div class="sidebar">
             <div class="sidebar-header">
-                <h2>IPTV Channels</h2>
+                <h2 id="sidebarTitle">IPTV Channels</h2>
                 <input type="text" id="searchBox" class="search-box" placeholder="Search channels..." onkeyup="filterChannels()" tabindex="0">
             </div>
             <div class="channel-list" id="channelList">
@@ -607,12 +673,14 @@
     <script>
         const M3U_URL = 'https://vmfm.github.io/tamilvmtv/live/channels.m3u';
         let allChannels = [];
+        let favoriteUrls = JSON.parse(localStorage.getItem('iptv_favorites') || '[]');
+        let activeFilterMode = 'all'; // 'all', 'movies', 'favorites'
         let hls = null;
         let retryCount = 0;
         const maxRetries = 3;
         let currentChannelObj = null;
         let qualityHideTimer = null;
-        let seekBarHideTimer = null;
+        let bottomBarHideTimer = null;
         let isDraggingSeek = false;
 
         const video = document.getElementById('videoPlayer');
@@ -627,10 +695,13 @@
         const fullscreenBtn = document.getElementById('fullscreenBtn');
         const qualityControl = document.getElementById('qualityControl');
         const qualitySelect = document.getElementById('qualitySelect');
-        const playerSeekBar = document.getElementById('playerSeekBar');
+        const playerBottomBar = document.getElementById('playerBottomBar');
         const seekSlider = document.getElementById('seekSlider');
         const seekCurrentTime = document.getElementById('seekCurrentTime');
         const seekDurationTime = document.getElementById('seekDurationTime');
+        const moviesBtn = document.getElementById('moviesBtn');
+        const favoritesBtn = document.getElementById('favoritesBtn');
+        const sidebarTitle = document.getElementById('sidebarTitle');
 
         // Ensure native controls never show on mobile devices
         video.controls = false;
@@ -649,22 +720,17 @@
             return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
         }
 
-        // Show inside-player seek bar briefly when video has duration (e.g. MP4 movies)
-        function revealPlayerSeekBar() {
-            if (isFinite(video.duration) && video.duration > 0) {
-                playerSeekBar.style.display = 'flex';
-                playerSeekBar.classList.remove('hidden-bar');
-                playerSeekBar.classList.add('visible-bar');
-                clearTimeout(seekBarHideTimer);
-                seekBarHideTimer = setTimeout(() => {
-                    if (!isDraggingSeek) {
-                        playerSeekBar.classList.remove('visible-bar');
-                        playerSeekBar.classList.add('hidden-bar');
-                    }
-                }, 4000);
-            } else {
-                playerSeekBar.style.display = 'none';
-            }
+        // Show inside-player bottom bar (timer, seek bar for VOD, and fullscreen button)
+        function revealPlayerBottomBar() {
+            playerBottomBar.classList.remove('hidden-bar');
+            playerBottomBar.classList.add('visible-bar');
+            clearTimeout(bottomBarHideTimer);
+            bottomBarHideTimer = setTimeout(() => {
+                if (!isDraggingSeek && currentChannelObj) {
+                    playerBottomBar.classList.remove('visible-bar');
+                    playerBottomBar.classList.add('hidden-bar');
+                }
+            }, 4000);
         }
 
         // Update Running Timer & Inside-Player Seek Slider
@@ -672,7 +738,10 @@
             const current = formatTime(video.currentTime);
             if (isFinite(video.duration) && video.duration > 0) {
                 const total = formatTime(video.duration);
-                playerTimer.textContent = `${current} / ${total}`;
+                playerTimer.style.display = 'none';
+                seekCurrentTime.style.display = 'inline';
+                seekSlider.style.display = 'block';
+                seekDurationTime.style.display = 'inline';
                 seekCurrentTime.textContent = current;
                 seekDurationTime.textContent = total;
                 if (!isDraggingSeek) {
@@ -682,26 +751,36 @@
                     seekSlider.style.background = `linear-gradient(to right, var(--accent-color) ${pct}%, rgba(148, 163, 184, 0.4) ${pct}%)`;
                 }
             } else {
+                playerTimer.style.display = 'inline';
                 playerTimer.textContent = current;
-                playerSeekBar.style.display = 'none';
+                seekCurrentTime.style.display = 'none';
+                seekSlider.style.display = 'none';
+                seekDurationTime.style.display = 'none';
             }
         });
 
         video.addEventListener('loadedmetadata', () => {
             if (isFinite(video.duration) && video.duration > 0) {
+                playerTimer.style.display = 'none';
+                seekCurrentTime.style.display = 'inline';
+                seekSlider.style.display = 'block';
+                seekDurationTime.style.display = 'inline';
                 seekSlider.max = video.duration;
                 seekDurationTime.textContent = formatTime(video.duration);
-                revealPlayerSeekBar();
             } else {
-                playerSeekBar.style.display = 'none';
+                playerTimer.style.display = 'inline';
+                seekCurrentTime.style.display = 'none';
+                seekSlider.style.display = 'none';
+                seekDurationTime.style.display = 'none';
             }
+            revealPlayerBottomBar();
         });
 
         // Interactive Slider Scrubbing Inside Video Player
         seekSlider.addEventListener('input', (e) => {
             e.stopPropagation();
             isDraggingSeek = true;
-            clearTimeout(seekBarHideTimer);
+            clearTimeout(bottomBarHideTimer);
             const seekTo = parseFloat(seekSlider.value);
             seekCurrentTime.textContent = formatTime(seekTo);
             const pct = video.duration ? (seekTo / video.duration) * 100 : 0;
@@ -715,48 +794,16 @@
                 video.currentTime = seekTo;
             }
             isDraggingSeek = false;
-            revealPlayerSeekBar();
+            revealPlayerBottomBar();
         });
 
-        playerSeekBar.addEventListener('click', (e) => {
+        playerBottomBar.addEventListener('click', (e) => {
             e.stopPropagation();
         });
 
         playerContainer.addEventListener('mousemove', () => {
-            if (isFinite(video.duration) && video.duration > 0) {
-                revealPlayerSeekBar();
-            }
+            revealPlayerBottomBar();
         });
-
-        // Forward / Backward Seek Handler (10 seconds)
-        function seekVideo(seconds) {
-            if (!currentChannelObj) {
-                showToast('Select a channel or movie first');
-                return;
-            }
-            if (isFinite(video.duration) && video.duration > 0) {
-                const targetTime = Math.min(Math.max(video.currentTime + seconds, 0), video.duration);
-                video.currentTime = targetTime;
-                revealPlayerSeekBar();
-                showToast(seconds > 0 ? 'Forward 10s' : 'Backward 10s');
-                return;
-            }
-            if (!video.seekable || video.seekable.length === 0) {
-                showToast('Seek unavailable for this stream');
-                return;
-            }
-            const start = video.seekable.start(0);
-            const end = video.seekable.end(video.seekable.length - 1);
-            const targetTime = Math.min(Math.max(video.currentTime + seconds, start), end);
-
-            if (Math.abs(targetTime - video.currentTime) < 0.5) {
-                showToast(seconds > 0 ? 'Already at live edge' : 'Start of buffer reached');
-                return;
-            }
-
-            video.currentTime = targetTime;
-            showToast(seconds > 0 ? 'Forward 10s' : 'Backward 10s');
-        }
 
         // Show Toast Helper
         function showToast(message) {
@@ -765,6 +812,52 @@
             setTimeout(() => {
                 toast.classList.remove('show');
             }, 2500);
+        }
+
+        // Check if channel is a movie
+        function isMovieItem(channel) {
+            const grp = (channel.group || '').toLowerCase();
+            const nm = (channel.name || '').toLowerCase();
+            const url = (channel.url || '').toLowerCase();
+            return grp.includes('movie') || grp.includes('vod') || grp.includes('cinema') ||
+                   nm.includes('movie') || /\.(mp4|mkv|avi|mov)(\?|$)/i.test(url);
+        }
+
+        // Toggle Movies or Favorites Filter Mode
+        function toggleCategoryFilter(mode) {
+            if (activeFilterMode === mode) {
+                activeFilterMode = 'all';
+            } else {
+                activeFilterMode = mode;
+            }
+
+            moviesBtn.classList.toggle('active-tab', activeFilterMode === 'movies');
+            favoritesBtn.classList.toggle('active-tab', activeFilterMode === 'favorites');
+
+            if (activeFilterMode === 'movies') {
+                sidebarTitle.textContent = 'Movies';
+            } else if (activeFilterMode === 'favorites') {
+                sidebarTitle.textContent = 'Favorites';
+            } else {
+                sidebarTitle.textContent = 'IPTV Channels';
+            }
+
+            filterChannels();
+        }
+
+        // Toggle Favorite for a Channel
+        function toggleFavorite(channel, e) {
+            e.stopPropagation();
+            const idx = favoriteUrls.indexOf(channel.url);
+            if (idx === -1) {
+                favoriteUrls.push(channel.url);
+                showToast(`Added "${channel.name}" to Favorites`);
+            } else {
+                favoriteUrls.splice(idx, 1);
+                showToast(`Removed "${channel.name}" from Favorites`);
+            }
+            localStorage.setItem('iptv_favorites', JSON.stringify(favoriteUrls));
+            filterChannels();
         }
 
         // Detect Mobile Device
@@ -807,15 +900,15 @@
         });
         window.addEventListener('resize', handleOrientationChange);
 
-        // Tap player to access quality selector and inside-player seek bar without showing mobile controls
+        // Tap player to access quality selector and inside-player bottom bar without showing mobile controls
         playerContainer.addEventListener('click', (e) => {
-            if (e.target === qualitySelect || e.target === seekSlider) return;
+            if (e.target === qualitySelect || e.target === seekSlider || e.target.closest('#fullscreenBtn')) return;
             video.controls = false;
             video.removeAttribute('controls');
             if (video.paused && currentChannelObj) {
                 video.play().catch(() => {});
             }
-            revealPlayerSeekBar();
+            revealPlayerBottomBar();
             if (qualityControl.style.display === 'block') {
                 qualityControl.classList.remove('hidden-landscape');
                 qualityControl.classList.add('visible-landscape');
@@ -968,20 +1061,28 @@
                 }
             }
 
-            renderChannels(allChannels);
+            filterChannels();
         }
 
         // Render Channel Cards
         function renderChannels(channels) {
             channelListEl.innerHTML = '';
             if (channels.length === 0) {
-                channelListEl.innerHTML = `<div style="text-align: center; color: #94a3b8; margin-top: 20px;">No channels found</div>`;
+                const emptyText = activeFilterMode === 'favorites'
+                    ? 'No favorite channels yet. Click the star icon on any channel to add.'
+                    : activeFilterMode === 'movies'
+                    ? 'No movies found in playlist'
+                    : 'No channels found';
+                channelListEl.innerHTML = `<div style="text-align: center; color: #94a3b8; margin-top: 20px; padding: 0 12px;">${emptyText}</div>`;
                 return;
             }
 
             channels.forEach((channel) => {
                 const item = document.createElement('div');
                 item.className = 'channel-item';
+                if (currentChannelObj && currentChannelObj.url === channel.url) {
+                    item.classList.add('active');
+                }
                 item.tabIndex = 0;
                 item.onclick = () => playChannel(channel, item);
                 item.onkeydown = (e) => {
@@ -1009,16 +1110,33 @@
                 info.appendChild(name);
                 info.appendChild(group);
 
+                const isFav = favoriteUrls.includes(channel.url);
+                const favBtn = document.createElement('button');
+                favBtn.className = 'fav-star-btn' + (isFav ? ' is-fav' : '');
+                favBtn.innerHTML = isFav ? '&#9733;' : '&#9734;';
+                favBtn.title = isFav ? 'Remove from Favorites' : 'Add to Favorites';
+                favBtn.tabIndex = 0;
+                favBtn.onclick = (e) => toggleFavorite(channel, e);
+
                 item.appendChild(logo);
                 item.appendChild(info);
+                item.appendChild(favBtn);
                 channelListEl.appendChild(item);
             });
         }
 
-        // Search Filter
+        // Search & Category Filter
         function filterChannels() {
             const query = document.getElementById('searchBox').value.toLowerCase();
-            const filtered = allChannels.filter(c => 
+            let list = allChannels;
+
+            if (activeFilterMode === 'movies') {
+                list = list.filter(c => isMovieItem(c));
+            } else if (activeFilterMode === 'favorites') {
+                list = list.filter(c => favoriteUrls.includes(c.url));
+            }
+
+            const filtered = list.filter(c => 
                 c.name.toLowerCase().includes(query) || c.group.toLowerCase().includes(query)
             );
             renderChannels(filtered);
@@ -1037,11 +1155,15 @@
         // Play Channel Function with Low Latency, Error Recovery, and Proxy Fallback
         function playChannel(channel, element, useProxy = false) {
             currentChannelObj = channel;
+            playerTimer.style.display = 'inline';
             playerTimer.textContent = '00:00';
+            seekCurrentTime.style.display = 'none';
+            seekSlider.style.display = 'none';
+            seekDurationTime.style.display = 'none';
             seekCurrentTime.textContent = '00:00';
             seekDurationTime.textContent = '00:00';
             seekSlider.value = 0;
-            playerSeekBar.style.display = 'none';
+            revealPlayerBottomBar();
             
             // Highlight Selected Channel UI
             document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('active'));
@@ -1162,7 +1284,7 @@
             playerOverlay.style.display = 'none';
             video.controls = false;
             video.removeAttribute('controls');
-            revealPlayerSeekBar();
+            revealPlayerBottomBar();
         });
 
         video.addEventListener('waiting', () => {
