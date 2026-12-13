@@ -111,7 +111,8 @@
         video {
             width: 100%;
             height: 100%;
-            outline: none;
+            outline: none !important;
+            border: none !important;
             object-fit: contain;
         }
 
@@ -155,9 +156,9 @@
             background-color: #000;
         }
 
+        /* Removed yellow focus border around video player */
         video:focus {
-            outline: 3px solid var(--focus-border);
-            outline-offset: -3px;
+            outline: none !important;
         }
 
         .player-placeholder {
@@ -234,6 +235,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .now-playing-left {
@@ -241,29 +244,61 @@
             flex-direction: column;
             gap: 2px;
             overflow: hidden;
+            min-width: 120px;
+            flex: 1;
+        }
+
+        #nowPlaying {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .player-timer {
+            color: #38bdf8;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
         }
 
         .now-playing-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 6px;
             flex-shrink: 0;
+            flex-wrap: wrap;
         }
 
         .btn-action {
             background-color: var(--accent-color);
             color: white;
             border: none;
-            padding: 6px 12px;
+            padding: 6px 10px;
             border-radius: 4px;
             font-size: 0.8rem;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             text-decoration: none;
             outline: none;
+        }
+
+        .btn-seek {
+            background-color: #334155;
+            border: 1px solid #475569;
+        }
+
+        .btn-seek:hover, .btn-seek:focus {
+            background-color: #475569;
+            outline: 3px solid var(--focus-border);
         }
 
         .btn-action:hover, .btn-action:focus {
@@ -442,9 +477,26 @@
             <div class="now-playing">
                 <div class="now-playing-left">
                     <span id="nowPlaying">Now Playing: None</span>
-                    <span id="streamStatus" class="stream-status"></span>
+                    <div class="status-row">
+                        <span id="playerTimer" class="player-timer">00:00</span>
+                        <span id="streamStatus" class="stream-status"></span>
+                    </div>
                 </div>
                 <div class="now-playing-actions">
+                    <button id="rewindBtn" class="btn-action btn-seek" tabindex="0" onclick="seekVideo(-10)" title="Backward 10 Seconds">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 19 2 12 11 5 11 19"></polygon>
+                            <polygon points="22 19 13 12 22 5 22 19"></polygon>
+                        </svg>
+                        <span>-10s</span>
+                    </button>
+                    <button id="forwardBtn" class="btn-action btn-seek" tabindex="0" onclick="seekVideo(10)" title="Forward 10 Seconds">
+                        <span>+10s</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 19 22 12 13 5 13 19"></polygon>
+                            <polygon points="2 19 11 12 2 5 2 19"></polygon>
+                        </svg>
+                    </button>
                     <button id="fullscreenBtn" class="btn-action" tabindex="0" onclick="toggleFullscreen()" title="Toggle Fullscreen">
                         <svg id="fullscreenIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
@@ -487,6 +539,7 @@
         const playerContainer = document.getElementById('playerContainer');
         const placeholder = document.getElementById('placeholder');
         const nowPlaying = document.getElementById('nowPlaying');
+        const playerTimer = document.getElementById('playerTimer');
         const streamStatus = document.getElementById('streamStatus');
         const channelListEl = document.getElementById('channelList');
         const playerOverlay = document.getElementById('playerOverlay');
@@ -501,6 +554,45 @@
 
         // SVG Placeholder Logo
         const SVG_LOGO_FALLBACK = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjNDc1NTY5IiBkPSJNMjEgMkgzaTIwWm0wIDE4SDNWMDRoMTh2MTZ6Ii8+PC9zdmc+';
+
+        // Format seconds into MM:SS or HH:MM:SS
+        function formatTime(seconds) {
+            if (!isFinite(seconds) || seconds < 0) return '00:00';
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            const pad = (n) => String(n).padStart(2, '0');
+            return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+        }
+
+        // Update Running Timer Display
+        video.addEventListener('timeupdate', () => {
+            const current = formatTime(video.currentTime);
+            if (isFinite(video.duration) && video.duration > 0) {
+                playerTimer.textContent = `${current} / ${formatTime(video.duration)}`;
+            } else {
+                playerTimer.textContent = current;
+            }
+        });
+
+        // Forward / Backward Seek Handler (10 seconds)
+        function seekVideo(seconds) {
+            if (!currentChannelObj || !video.seekable || video.seekable.length === 0) {
+                showToast('Seek unavailable for this stream');
+                return;
+            }
+            const start = video.seekable.start(0);
+            const end = video.seekable.end(video.seekable.length - 1);
+            const targetTime = Math.min(Math.max(video.currentTime + seconds, start), end);
+
+            if (Math.abs(targetTime - video.currentTime) < 0.5) {
+                showToast(seconds > 0 ? 'Already at live edge' : 'Start of buffer reached');
+                return;
+            }
+
+            video.currentTime = targetTime;
+            showToast(seconds > 0 ? 'Forward 10s' : 'Backward 10s');
+        }
 
         // Show Toast Helper
         function showToast(message) {
@@ -780,6 +872,7 @@
         // Play Channel Function with Low Latency, Error Recovery, and Proxy Fallback
         function playChannel(channel, element, useProxy = false) {
             currentChannelObj = channel;
+            playerTimer.textContent = '00:00';
             
             // Highlight Selected Channel UI
             document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('active'));
