@@ -6,8 +6,6 @@
     <title>Web IPTV Player</title>
     <!-- HLS.js for optimized playback, low latency, and HLS stream support -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <!-- Google Cast Sender SDK for Chromecast support -->
-    <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -214,7 +212,7 @@
             outline: 2px solid var(--focus-border);
         }
 
-        /* Inside-Player Bottom Bar: Play, Timer, Seek Bar, Chromecast & Fullscreen Option */
+        /* Inside-Player Bottom Bar: Timer, Seek Bar & Fullscreen Option */
         .player-bottom-bar {
             position: absolute;
             bottom: 0;
@@ -237,35 +235,6 @@
         .player-bottom-bar.visible-bar {
             opacity: 1;
             pointer-events: auto;
-        }
-
-        .btn-player-ctrl {
-            background: rgba(15, 23, 42, 0.8);
-            color: #f8fafc;
-            border: 1px solid #475569;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            backdrop-filter: blur(4px);
-            outline: none;
-            white-space: nowrap;
-        }
-
-        .btn-player-ctrl:hover,
-        .btn-player-ctrl:focus {
-            background-color: var(--accent-color);
-            border-color: var(--accent-color);
-            outline: 2px solid var(--focus-border);
-        }
-
-        .btn-player-ctrl.cast-connected {
-            background-color: #0284c7;
-            border-color: #38bdf8;
-            color: #ffffff;
         }
 
         .player-timer {
@@ -325,14 +294,8 @@
             outline-offset: 2px;
         }
 
-        .player-right-controls {
-            margin-left: auto;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
         .btn-player-fs {
+            margin-left: auto;
             background: rgba(15, 23, 42, 0.8);
             color: #f8fafc;
             border: 1px solid #475569;
@@ -643,33 +606,18 @@
                 <div id="playerOverlay" class="player-overlay">Buffering...</div>
                 <video id="videoPlayer" autoplay playsinline webkit-playsinline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback" preload="auto" tabindex="0"></video>
 
-                <!-- Inside-Player Bottom Bar: Play, Timer, Seek Bar, Chromecast & Fullscreen -->
+                <!-- Inside-Player Bottom Bar: Timer, Seek Bar & Fullscreen -->
                 <div id="playerBottomBar" class="player-bottom-bar visible-bar">
-                    <button id="playPauseBtn" class="btn-player-ctrl" tabindex="0" onclick="togglePlayPause()" title="Play / Pause">
-                        <svg id="playPauseIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                        </svg>
-                        <span id="playPauseLabel">Play</span>
-                    </button>
                     <span id="playerTimer" class="player-timer">00:00</span>
                     <span id="seekCurrentTime" class="seek-time-text">00:00</span>
                     <input type="range" id="seekSlider" class="seek-slider" min="0" max="100" step="0.1" value="0" tabindex="0" title="Seek Video">
                     <span id="seekDurationTime" class="seek-time-text">00:00</span>
-                    <div class="player-right-controls">
-                        <button id="castBtn" class="btn-player-ctrl" tabindex="0" onclick="toggleChromecast()" title="Cast to Chromecast">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"></path>
-                                <line x1="2" y1="20" x2="2.01" y2="20"></line>
-                            </svg>
-                            <span id="castLabel">Cast</span>
-                        </button>
-                        <button id="fullscreenBtn" class="btn-player-fs" tabindex="0" onclick="toggleFullscreen()" title="Toggle Fullscreen">
-                            <svg id="fullscreenIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
-                            </svg>
-                            <span>Fullscreen</span>
-                        </button>
-                    </div>
+                    <button id="fullscreenBtn" class="btn-player-fs" tabindex="0" onclick="toggleFullscreen()" title="Toggle Fullscreen">
+                        <svg id="fullscreenIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                        </svg>
+                        <span>Fullscreen</span>
+                    </button>
                 </div>
             </div>
             <div class="now-playing">
@@ -685,7 +633,7 @@
                             <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
                             <polyline points="17 2 12 7 7 2"></polyline>
                         </svg>
-                        <span>All Channels</span>
+                        <span>All </span>
                     </button>
                     <button id="moviesBtn" class="btn-action btn-tab" tabindex="0" onclick="toggleCategoryFilter('movies')" title="Show Movies">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -741,8 +689,6 @@
         let qualityHideTimer = null;
         let bottomBarHideTimer = null;
         let isDraggingSeek = false;
-        let castInitialized = false;
-        let castSession = null;
 
         const video = document.getElementById('videoPlayer');
         const playerContainer = document.getElementById('playerContainer');
@@ -754,11 +700,6 @@
         const playerOverlay = document.getElementById('playerOverlay');
         const toast = document.getElementById('toast');
         const fullscreenBtn = document.getElementById('fullscreenBtn');
-        const playPauseBtn = document.getElementById('playPauseBtn');
-        const playPauseIcon = document.getElementById('playPauseIcon');
-        const playPauseLabel = document.getElementById('playPauseLabel');
-        const castBtn = document.getElementById('castBtn');
-        const castLabel = document.getElementById('castLabel');
         const qualityControl = document.getElementById('qualityControl');
         const qualitySelect = document.getElementById('qualitySelect');
         const playerBottomBar = document.getElementById('playerBottomBar');
@@ -777,133 +718,6 @@
         // SVG Placeholder Logo
         const SVG_LOGO_FALLBACK = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjNDc1NTY5IiBkPSJNMjEgMkgzaTIwWm0wIDE4SDNWMDRoMTh2MTZ6Ii8+PC9zdmc+';
 
-        // Update Play/Pause button UI
-        function updatePlayPauseUI() {
-            const isPaused = video.paused || video.ended;
-            if (isPaused) {
-                playPauseLabel.textContent = 'Play';
-                playPauseIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
-            } else {
-                playPauseLabel.textContent = 'Pause';
-                playPauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
-            }
-        }
-
-        // Toggle Play / Pause (or start first/selected channel if none active)
-        function togglePlayPause() {
-            if (!currentChannelObj) {
-                if (allChannels.length > 0) {
-                    const firstItem = document.querySelector('.channel-item');
-                    playChannel(allChannels[0], firstItem);
-                } else {
-                    showToast('Select a channel first');
-                }
-                return;
-            }
-
-            if (castSession && castSession.getMediaSession()) {
-                const mediaSession = castSession.getMediaSession();
-                if (mediaSession.playerState === 'PLAYING') {
-                    mediaSession.pause(null, () => {}, () => {});
-                } else {
-                    mediaSession.play(null, () => {}, () => {});
-                }
-            }
-
-            if (video.paused) {
-                video.play().catch(() => {});
-            } else {
-                video.pause();
-            }
-            updatePlayPauseUI();
-            revealPlayerBottomBar();
-        }
-
-        video.addEventListener('play', updatePlayPauseUI);
-        video.addEventListener('pause', updatePlayPauseUI);
-        video.addEventListener('ended', updatePlayPauseUI);
-
-        // Google Cast Initialization
-        function initCastFramework() {
-            if (castInitialized || !window.cast || !window.cast.framework) return;
-            try {
-                const context = cast.framework.CastContext.getInstance();
-                context.setOptions({
-                    receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
-                    autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
-                });
-                context.addEventListener(
-                    cast.framework.CastContextEventType.SESSION_STATE_CHANGED,
-                    (event) => {
-                        castSession = context.getCurrentSession();
-                        const connected = event.sessionState === cast.framework.SessionState.SESSION_STARTED ||
-                                          event.sessionState === cast.framework.SessionState.SESSION_RESUMED;
-                        castBtn.classList.toggle('cast-connected', connected);
-                        castLabel.textContent = connected ? 'Casting' : 'Cast';
-                        if (connected && currentChannelObj) {
-                            loadMediaToCast(currentChannelObj);
-                        }
-                    }
-                );
-                castInitialized = true;
-            } catch (e) {
-                console.warn('Cast init failed:', e);
-            }
-        }
-
-        window['__onGCastApiAvailable'] = function(isAvailable) {
-            if (isAvailable) {
-                initCastFramework();
-            }
-        };
-
-        function loadMediaToCast(channel) {
-            if (!castSession || !window.chrome || !chrome.cast) return;
-            try {
-                const isHls = channel.url.toLowerCase().includes('.m3u8');
-                const mediaInfo = new chrome.cast.media.MediaInfo(channel.url, isHls ? 'application/x-mpegurl' : 'video/mp4');
-                mediaInfo.metadata = new chrome.cast.media.GenericMediaMetadata();
-                mediaInfo.metadata.title = channel.name || 'IPTV Stream';
-                mediaInfo.metadata.subtitle = channel.group || 'Live TV';
-                if (channel.logo) {
-                    mediaInfo.metadata.images = [new chrome.cast.Image(channel.logo)];
-                }
-                const request = new chrome.cast.media.LoadRequest(mediaInfo);
-                castSession.loadMedia(request).then(
-                    () => showToast(`Casting "${channel.name}"`),
-                    (err) => console.warn('Cast load error:', err)
-                );
-            } catch (e) {
-                console.warn('Cast media error:', e);
-            }
-        }
-
-        function toggleChromecast() {
-            if (window.cast && window.cast.framework) {
-                initCastFramework();
-                const context = cast.framework.CastContext.getInstance();
-                context.requestSession().then(
-                    () => {
-                        castSession = context.getCurrentSession();
-                        if (currentChannelObj) {
-                            loadMediaToCast(currentChannelObj);
-                        }
-                    },
-                    (err) => {
-                        if (err !== 'cancel') {
-                            showToast('Chromecast unavailable on this browser/device');
-                        }
-                    }
-                );
-            } else if (video.remote && typeof video.remote.prompt === 'function') {
-                video.remote.prompt().catch(() => {
-                    showToast('Chromecast unavailable on this browser/device');
-                });
-            } else {
-                showToast('Chromecast requires Chrome / Cast-enabled browser');
-            }
-        }
-
         // Format seconds into MM:SS or HH:MM:SS
         function formatTime(seconds) {
             if (!isFinite(seconds) || seconds < 0) return '00:00';
@@ -914,7 +728,7 @@
             return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
         }
 
-        // Show inside-player bottom bar (play, timer, seek bar for VOD, cast, and fullscreen button)
+        // Show inside-player bottom bar (timer, seek bar for VOD, and fullscreen button)
         function revealPlayerBottomBar() {
             playerBottomBar.classList.remove('hidden-bar');
             playerBottomBar.classList.add('visible-bar');
@@ -1099,7 +913,7 @@
 
         // Tap player to access quality selector and inside-player bottom bar without showing mobile controls
         playerContainer.addEventListener('click', (e) => {
-            if (e.target === qualitySelect || e.target === seekSlider || e.target.closest('#fullscreenBtn') || e.target.closest('#playPauseBtn') || e.target.closest('#castBtn')) return;
+            if (e.target === qualitySelect || e.target === seekSlider || e.target.closest('#fullscreenBtn')) return;
             video.controls = false;
             video.removeAttribute('controls');
             if (video.paused && currentChannelObj) {
@@ -1310,7 +1124,7 @@
                 const isFav = favoriteUrls.includes(channel.url);
                 const favBtn = document.createElement('button');
                 favBtn.className = 'fav-star-btn' + (isFav ? ' is-fav' : '');
-                favBtn.innerHTML = isFav ? '&#9733;' : '&#9734;';
+                favBtn.innerHTML = isFav ? '★' : '☆';
                 favBtn.title = isFav ? 'Remove from Favorites' : 'Add to Favorites';
                 favBtn.tabIndex = 0;
                 favBtn.onclick = (e) => toggleFavorite(channel, e);
@@ -1352,9 +1166,6 @@
         // Play Channel Function with Low Latency, Error Recovery, and Proxy Fallback
         function playChannel(channel, element, useProxy = false) {
             currentChannelObj = channel;
-            if (castSession) {
-                loadMediaToCast(channel);
-            }
             playerTimer.style.display = 'inline';
             playerTimer.textContent = '00:00';
             seekCurrentTime.style.display = 'none';
@@ -1484,7 +1295,6 @@
             playerOverlay.style.display = 'none';
             video.controls = false;
             video.removeAttribute('controls');
-            updatePlayPauseUI();
             revealPlayerBottomBar();
         });
 
