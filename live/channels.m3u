@@ -1631,7 +1631,7 @@ https://rtmphub.in/hls/ilantv/live/YesMTyuJdQmyMeWf4ktWAQ3ELJSBSDTR/index.m3u8
 #EXTINF:-1 tvg-id="ArunTVTheni" tvg-name-ta="அருண் டிவி (தேனி)" tvg-logo="https://api.maduraiiptv.in/public/uploads/channel/logos/1793792714.webp" tvg-region="Theni" group-title="PLC",Arun TV Theni
 http://147.93.29.33:8888/theni/channel1/index.m3u8
 #EXTINF:-1 tvg-id="fashiontv" tvg-logo="https://vmfm.github.io/tamilvmtv/image/ftv.png" group-title="English",Fashion TV
-https://fashs043.cloudycdn.services/scte/africa/africa_chunklist.m3u8
+https://edge-fast3.evrideo.tv/bfdbb576-83f7-11f0-9f89-0200170e3e04_1000028043_HLS/manifest.m3u8
 #EXTINF:-1 tvg-id="hbo" tvg-logo="https://vmfm.github.io/tamilvmtv/image/hbo.png" group-title="English",HBO
 http://88.212.7.11/live/test_hbo_hd_hevc/playlist.m3u8
 #EXTINF:-1 tvg-id="bikinitv" tvg-logo="https://vmfm.github.io/tamilvmtv/image/bikini-tv.png" group-title="English",bikini tv
