@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Web IPTV Player</title>
+    <title>TV Channels</title>
+    <meta name="description" content="Watch live TV Channels, movies, and streams online.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="TV Channels">
+    <meta property="og:description" content="Watch live TV Channels, movies, and streams online.">
     <!-- HLS.js for optimized playback, low latency, and HLS stream support -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
@@ -654,9 +658,9 @@
                         </svg>
                         <span>Favorite</span>
                     </button>
-                    <a href="http://action_share" target="_blank" class="btn-action" tabindex="0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
-                        Share App
+                    <a href="https://apk.appmarket24.com/apk/app835955.apk?v=36" target="_blank" rel="noopener noreferrer" class="btn-action" tabindex="0" title="Download Android App">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Android App
                     </a>
                 </div>
             </div>
@@ -665,7 +669,7 @@
         <!-- Bottom / Right Channel List Section -->
         <div class="sidebar">
             <div class="sidebar-header">
-                <h2 id="sidebarTitle">IPTV Channels</h2>
+                <h2 id="sidebarTitle">TV Channels</h2>
                 <input type="text" id="searchBox" class="search-box" placeholder="Search channels..." onkeyup="filterChannels()" tabindex="0">
             </div>
             <div class="channel-list" id="channelList">
@@ -686,6 +690,7 @@
         let retryCount = 0;
         const maxRetries = 3;
         let currentChannelObj = null;
+        let hasAutoPlayedFirstChannel = false;
         let qualityHideTimer = null;
         let bottomBarHideTimer = null;
         let isDraggingSeek = false;
@@ -850,7 +855,7 @@
             } else if (activeFilterMode === 'favorites') {
                 sidebarTitle.textContent = 'Favorites';
             } else {
-                sidebarTitle.textContent = 'IPTV Channels';
+                sidebarTitle.textContent = 'TV Channels';
             }
 
             filterChannels();
@@ -1134,6 +1139,13 @@
                 item.appendChild(favBtn);
                 channelListEl.appendChild(item);
             });
+
+            // Default play first channel after page/playlist loads
+            if (!hasAutoPlayedFirstChannel && !currentChannelObj && channels.length > 0) {
+                hasAutoPlayedFirstChannel = true;
+                const firstItem = channelListEl.querySelector('.channel-item');
+                playChannel(channels[0], firstItem);
+            }
         }
 
         // Search & Category Filter
